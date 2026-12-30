@@ -1,0 +1,66 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdbool.h>
+
+typedef int8_t i8;
+typedef int16_t i16;
+typedef int32_t i32;
+typedef int64_t i64;
+typedef uint8_t u8;
+typedef uint16_t u16;
+typedef uint32_t u32;
+typedef uint64_t u64;
+
+typedef i8 b8;
+typedef i32 b32; 
+
+//Shifts the number n times to the left, effectively multiplying it by 2^n.
+#define KiB(n) ((u64)(n) << 10)
+#define MiB(n) ((u64)(n) << 20)
+#define GiB(n) ((u64)(n) << 30)
+
+#define MIN(a,b) ((a) < (b) ? (a) : (b))
+#define MAX(a,b) ((a) > (b) ? (a) : (b))
+
+//Rounds up to the nearest multiple of p, where p is a power of 2.
+#define ALIGN_UP_POW2(n,p) (((u64)(n) + ((p) - 1)) & ~((p) - 1))
+
+#define ARENA_BASE_POS (sizeof(mem_arena))
+#define ARENA_ALIGN (sizeof(void*))
+
+typedef struct {
+    u64 capacity;
+    u64 pos;
+} mem_arena;
+
+mem_arena* arena_create(u64 capacity);
+void arena_destroy(mem_arena* arena);
+
+void* arena_push(mem_arena* arena , u64 size);
+void arena_pop(mem_arena* arena , u64 size);
+void arena_pop_to(mem_arena* arena , u64 pos);
+void arena_clear(mem_arena* arena);
+
+int main(void){
+
+
+    return 0;
+}
+
+
+
+mem_arena* arena_create(u64 capacity);{
+    mem_arena* arena =(memm_arena*)malloc(capacity)
+
+    arena -> capacity = capacity;
+    arena -> pos = ARENA_BASE_POS;
+    
+}
+
+void arena_destroy(mem_arena* arena);
+
+void* arena_push(mem_arena* arena , u64 size);
+void arena_pop(mem_arena* arena , u64 size);
+void arena_pop_to(mem_arena* arena , u64 pos);
+void arena_clear(mem_arena* arena);
