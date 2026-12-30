@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
+#include <stdint.h>
 
 typedef int8_t i8;
 typedef int16_t i16;
@@ -42,8 +43,18 @@ void arena_pop(mem_arena* arena , u64 size);
 void arena_pop_to(mem_arena* arena , u64 pos);
 void arena_clear(mem_arena* arena);
 
-int main(void){
 
+//zero the memory allocated by the arena_push function.
+#define PUSH_STRUCT(arena , T) (T*)arena_push((arena) , sizeof(T) , true)
+//free the memory allocated by the arena_push function.
+#define PUSH_STRUCT_NZ(arena , T) (T*)arena_push((arena) , sizeof(T) , false)
+#define PUSH_ARRAY(arena , T , n) (T*)arena_push((arena) , (n) * sizeof(T) , true)
+#define PUSH_ARRAY_NZ(arena , T , n) (T*)arena_push((arena) , (n) * sizeof(T) , false)
+
+int main(void){
+    mem_arena* perm_arena = arena_create(MiB(1));
+
+    arena_destroy(perm_arena);
 
     return 0;
 }
@@ -51,11 +62,11 @@ int main(void){
 
 
 mem_arena* arena_create(u64 capacity) {
-    mem_arena* arena =(memm_arena*)malloc(capacity)
+    mem_arena* arena =(mem_arena*)malloc(capacity);
 
     arena -> capacity = capacity;
     arena -> pos = ARENA_BASE_POS;
-    
+    return arena;
 }
 
 void arena_destroy(mem_arena* arena) {
@@ -83,10 +94,8 @@ void arena_pop(mem_arena* arena , u64 size){
 }
 void arena_pop_to(mem_arena* arena , u64 pos){
     u64 size = pos < arena->pos ? arena->pos - pos : 0;
-
-    if (pos < ARENA_BASE_POS) {
-        pos = ARENA_BASE_POS;
-    }
-    arena->pos = pos;
+    arena_pop(arena , size);
 }
-void arena_clear(mem_arena* arena);
+void arena_clear(mem_arena* arena){
+    arena_pop_to(arena , ARENA_BASE_POS);
+    }
